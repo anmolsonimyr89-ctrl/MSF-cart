@@ -35,7 +35,7 @@ const MENU_ITEMS = [
   { id: '4', name: 'Pani Puri (Fulki 20 pcs)', category: 'Chaat', price: 50, image: require('./waterball.jpg') },
   { id: '5', name: 'Veg Momos (6 pcs)', category: 'Fast Food', price: 50, image: require('./Manchurian.jpeg') },
   { id: '6', name: 'Tikiya chat', category: 'Chaat', price: 40, image: require('./tikiya chat.jpeg') },
-  { id: '7', name: 'Noodles with garlic', category: 'Chinese', price: 100, image: require('./Manchurian.jpeg') },
+  { id: '7', name: 'Noodles with garlic', category: 'Chinese', price: 100, image: require('./manchurian.jpeg') },
   { id: '8', name: 'Manchurian with garlic (10 pcs)', category: 'Chinese', price: 100, image: require('./Manchurian.jpeg') },
   { id: '9', name: 'Dahipuri', category: 'Chaat', price: 50, image: require('./Dahipuri.jpeg') },
   { id: '10', name: 'Paneer burger', category: 'Fast Food', price: 60, image: require('./tikiya chat.jpeg') },
