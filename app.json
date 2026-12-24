@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "MSF-cart",
-    "slug": ""msf-cart",
+    "slug": "msf-cart",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -10,7 +10,7 @@
       "supportsTablet": true
     },
     "android":  {
-      "package": "com.anmol.msfcart
+      "package": "com.anmol.msfcart",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
