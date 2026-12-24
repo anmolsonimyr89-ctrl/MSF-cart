@@ -1,5 +1,5 @@
 {
-  "license": "0BSD",
+  "license": "OBSD",
   "main": "index.js",
   "dependencies": {
     "expo": "~56.0.24",
@@ -7,7 +7,9 @@
     "react": "19.2.3",
     "react-native": "0.85.3",
     "@expo/vector-icons": "^15.0.2",
-    "react-native-paper": "4.9.2"
+    "react-native-paper": "4.9.2",
+    "firebase": "^11.0.0",
+    "@react-native-async-storage/async-storage": "2.1.2"
   },
   "scripts": {
     "start": "expo start",
