@@ -1,7 +1,22 @@
-"preview": {
-  "distribution": "internal",
-  "node": "22.13.0",
-  "android": {
-    "buildType": "apk"
+{
+  "cli": {
+    "version": ">= 12.0.0"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal",
+      "node": "22.13.0",
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "production": {}
+  },
+  "submit": {
+    "production": {}
   }
 }
