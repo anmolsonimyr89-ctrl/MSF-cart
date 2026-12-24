@@ -95,7 +95,7 @@ const [user, setUser] = useState(null);
     const fullPhone = `+91${cleaned}`;
     setLoginLoading(true);
     try {
-      const confirmation = await signInWithPhoneNumber,const confirmation = await signInWithPhoneNumber(
+      const confirmation = await signInWithPhoneNumber(
   auth,
   formattedPhone,
   recaptchaVerifier.current
