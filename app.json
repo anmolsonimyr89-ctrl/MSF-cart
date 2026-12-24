@@ -5,12 +5,17 @@
     "owner": "anmolsoni09999s-team",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./1798123892136.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },
     "android": {
-      "package": "com.anmol.msfcart"
+      "package": "com.anmol.msfcart",
+      "adaptiveIcon": {
+        "foregroundImage": "./1798123892136.png",
+        "backgroundColor": "#7a1414"
+      }
     },
     "extra": {
       "eas": {
