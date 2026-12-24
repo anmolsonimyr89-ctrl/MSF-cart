@@ -2,6 +2,7 @@
   "expo": {
     "name": "MSF-cart",
     "slug": "msf-cart",
+    "owner": "anmolsoni09999s-team",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -9,7 +10,7 @@
     "ios": {
       "supportsTablet": true
     },
-    "android":  {
+    "android": {
       "package": "com.anmol.msfcart",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
@@ -20,6 +21,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "d8e46e6f-4140-45d3-830d-1872a1aea5b6"
+      }
     }
   }
 }
