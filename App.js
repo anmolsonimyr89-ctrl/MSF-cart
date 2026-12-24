@@ -40,7 +40,7 @@ const MENU_ITEMS = [
   { id: '9', name: 'Dahipuri', category: 'Chaat', price: 50, image: require('./Dahipuri.jpeg') },
   { id: '10', name: 'Paneer burger', category: 'Fast Food', price: 60, image: require('./tikiya chat.jpeg') },
   { id: '11', name: 'Sev puri', category: 'Chaat', price: 40, image: require('./Sev puri.jpeg') },
-  { id: '12', name: 'Paneer chat', category: 'Chaat', price: 60, image: require('./Paneer chat.jpeg') },
+  { id: '12', name: 'Paneer chat', category: 'Chaat', price: 60, image: require('./paneer chat.jpeg') },
 ];
 
 const CATEGORIES = ['All', 'Chaat', 'Fast Food', 'Chinese'];
