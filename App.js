@@ -47,8 +47,9 @@ const MENU_ITEMS = [
 
 const CATEGORIES = ['All', 'Chaat', 'Fast Food', 'Chinese'];
 
-export default function App() {
-  const [user, setUser] = useState(null);
+export default function App() {const recaptchaVerifier = useRef(null);
+                               
+const [user, setUser] = useState(null);
   const [customerName, setCustomerName] = useState('');
   const [phoneInput, setPhoneInput] = useState('');
   const [otpInput, setOtpInput] = useState('');
@@ -94,7 +95,12 @@ export default function App() {
     const fullPhone = `+91${cleaned}`;
     setLoginLoading(true);
     try {
-      const confirmation = await signInWithPhoneNumber(auth, fullPhone);
+      const confirmation = await signInWithPhoneNumber,const confirmation = await signInWithPhoneNumber(
+  auth,
+  formattedPhone,
+  recaptchaVerifier.current
+);
+      (auth, fullPhone);
       setConfirmObj(confirmation);
       setOtpSent(true);
       Alert.alert('OTP भेजा गया', `${fullPhone} पर 6 अंकों का OTP भेजा गया है।`);
@@ -240,7 +246,12 @@ export default function App() {
   if (!user) {
     return (
       <SafeAreaView style={styles.loginContainer}>
-        <StatusBar barStyle="light-content" backgroundColor="#e65100" />
+      <FirebaseRecaptchaVerifierModal
+  ref={recaptchaVerifier}
+  firebaseConfig={firebaseConfig}
+  attemptInvisibleVerification={true}
+/>
+<StatusBar barStyle="light-content" backgroundColor="#e65100" />
         <View style={styles.loginCard}>
           <Text style={styles.loginTitle}>MS FOOD CART</Text>
           <Text style={styles.loginSubtitle}>मोबाइल नंबर और OTP से लॉगिन करें</Text>
