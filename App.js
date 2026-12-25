@@ -876,12 +876,4 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
-});
-            />
-            <TextInput
-              style={[styles.input, { height: 100, textAlignVertical: 'top' }]}
-              placeholder="अपना मैसेज यहाँ लिखें..."
-              placeholderTextColor="#888"
-              multiline
-              value={supportMessage}
-              onChangeText={setSup               
+});           
