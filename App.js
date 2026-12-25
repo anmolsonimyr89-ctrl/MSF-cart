@@ -542,7 +542,341 @@ export default function App() {
               placeholderTextColor="#888"
               keyboardType="phone-pad"
               value={supportPhone}
-              onChangeText={setSupportPhone}
+              onChangeText={setSupportMessage}
+            />
+            <TouchableOpacity
+              style={styles.primaryBtn}
+              onPress={handleSendSupportMessage}
+              disabled={sendingSupport}
+            >
+              <Text style={styles.primaryBtnText}>
+                {sendingSupport ? 'भेजा जा रहा है...' : 'मैसेज भेजें'}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.cancelBtn}
+              onPress={() => setSupportVisible(false)}
+            >
+              <Text style={styles.cancelBtnText}>बंद करें</Text>
+            </TouchableOpacity>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+  },
+  loginContainer: {
+    flex: 1,
+    backgroundColor: '#e65100',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  loginCard: {
+    width: '100%',
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 24,
+    elevation: 6,
+  },
+  loginTitle: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#e65100',
+    textAlign: 'center',
+  },
+  loginSubtitle: {
+    fontSize: 14,
+    color: '#666',
+    textAlign: 'center',
+    marginBottom: 20,
+    marginTop: 4,
+  },
+  infoText: {
+    fontSize: 14,
+    color: '#333',
+    marginBottom: 10,
+    textAlign: 'center',
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 12,
+    fontSize: 15,
+    color: '#222',
+    backgroundColor: '#fafafa',
+  },
+  primaryBtn: {
+    backgroundColor: '#e65100',
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  primaryBtnText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  linkText: {
+    color: '#e65100',
+    textAlign: 'center',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  supportOutlineBtn: {
+    marginTop: 18,
+    paddingVertical: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#e65100',
+    alignItems: 'center',
+  },
+  supportOutlineText: {
+    color: '#e65100',
+    fontWeight: '600',
+    fontSize: 14,
+  },
+  header: {
+    backgroundColor: '#e65100',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  headerTitle: {
+    color: '#fff',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  headerSub: {
+    color: '#ffe0b2',
+    fontSize: 13,
+    marginTop: 2,
+  },
+  headerBtn: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  logoutBtn: {
+    backgroundColor: '#bf360c',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  headerBtnText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  searchBox: {
+    backgroundColor: '#fff',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  searchInput: {
+    backgroundColor: '#f2f2f2',
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 14,
+    color: '#222',
+  },
+  categoryWrap: {
+    backgroundColor: '#fff',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  categoryChip: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: '#f0f0f0',
+    marginRight: 8,
+  },
+  categoryChipActive: {
+    backgroundColor: '#e65100',
+  },
+  categoryText: {
+    color: '#444',
+    fontWeight: '600',
+    fontSize: 13,
+  },
+  categoryTextActive: {
+    color: '#fff',
+  },
+  card: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 10,
+    marginBottom: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    elevation: 2,
+  },
+  itemImage: {
+    width: 72,
+    height: 72,
+    borderRadius: 10,
+    backgroundColor: '#eee',
+  },
+  cardInfo: {
+    flex: 1,
+    marginLeft: 12,
+    marginRight: 8,
+  },
+  itemName: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#222',
+  },
+  itemCategory: {
+    fontSize: 12,
+    color: '#888',
+    marginTop: 2,
+  },
+  itemPrice: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#e65100',
+    marginTop: 4,
+  },
+  qtyBox: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  addBtn: {
+    backgroundColor: '#e65100',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  addBtnText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 14,
+  },
+  counterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff3e0',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#e65100',
+  },
+  counterBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  counterText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#e65100',
+  },
+  qtyValue: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#222',
+    minWidth: 18,
+    textAlign: 'center',
+  },
+  cartBar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: '#1b5e20',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    elevation: 10,
+  },
+  cartBarText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  orderBtn: {
+    backgroundColor: '#ff6f00',
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  orderBtnText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  modalContent: {
+    width: '100%',
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 20,
+    elevation: 8,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#222',
+    textAlign: 'center',
+  },
+  modalSubtitle: {
+    fontSize: 13,
+    color: '#666',
+    textAlign: 'center',
+    marginTop: 4,
+    marginBottom: 16,
+  },
+  upiBtn: {
+    backgroundColor: '#5e35b1',
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  whatsappBtn: {
+    backgroundColor: '#25D366',
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  cancelBtn: {
+    padding: 12,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  cancelBtnText: {
+    color: '#666',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+});
             />
             <TextInput
               style={[styles.input, { height: 100, textAlignVertical: 'top' }]}
