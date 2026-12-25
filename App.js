@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+ import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
   Text,
@@ -24,8 +24,6 @@ import {
 } from 'firebase/auth';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from './firebaseConfig';
-import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
-import { firebaseConfig } from './firebaseConfig';
 
 const UPI_ID = '9171720181@ptsbi';
 const MERCHANT_NAME = 'MS FOOD CART';
@@ -47,9 +45,8 @@ const MENU_ITEMS = [
 
 const CATEGORIES = ['All', 'Chaat', 'Fast Food', 'Chinese'];
 
-export default function App() {const recaptchaVerifier = useRef(null);
-                               
-const [user, setUser] = useState(null);
+export default function App() {
+  const [user, setUser] = useState(null);
   const [customerName, setCustomerName] = useState('');
   const [phoneInput, setPhoneInput] = useState('');
   const [otpInput, setOtpInput] = useState('');
@@ -95,12 +92,7 @@ const [user, setUser] = useState(null);
     const fullPhone = `+91${cleaned}`;
     setLoginLoading(true);
     try {
-      const confirmation = await signInWithPhoneNumber(
-  auth,
-  formattedPhone,
-  recaptchaVerifier.current
-);
-      (auth, fullPhone);
+      const confirmation = await signInWithPhoneNumber(auth, fullPhone);
       setConfirmObj(confirmation);
       setOtpSent(true);
       Alert.alert('OTP भेजा गया', `${fullPhone} पर 6 अंकों का OTP भेजा गया है।`);
@@ -246,12 +238,7 @@ const [user, setUser] = useState(null);
   if (!user) {
     return (
       <SafeAreaView style={styles.loginContainer}>
-      <FirebaseRecaptchaVerifierModal
-  ref={recaptchaVerifier}
-  firebaseConfig={firebaseConfig}
-  attemptInvisibleVerification={true}
-/>
-<StatusBar barStyle="light-content" backgroundColor="#e65100" />
+        <StatusBar barStyle="light-content" backgroundColor="#e65100" />
         <View style={styles.loginCard}>
           <Text style={styles.loginTitle}>MS FOOD CART</Text>
           <Text style={styles.loginSubtitle}>मोबाइल नंबर और OTP से लॉगिन करें</Text>
@@ -559,213 +546,8 @@ const [user, setUser] = useState(null);
             />
             <TextInput
               style={[styles.input, { height: 100, textAlignVertical: 'top' }]}
-              placeholder="अपनी समस्या या सवाल लिखें..."
+              placeholder="अपना मैसेज यहाँ लिखें..."
               placeholderTextColor="#888"
               multiline
               value={supportMessage}
-                            onChangeText={setSupportMessage}
-            />
-            <TouchableOpacity
-              style={styles.primaryBtn}
-              onPress={handleSendSupportMessage}
-              disabled={sendingSupport}
-            >
-              <Text style={styles.primaryBtnText}>
-                {sendingSupport ? 'भेजा जा रहा है...' : 'मैसेज भेजें'}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.cancelBtn}
-              onPress={() => setSupportVisible(false)}
-            >
-              <Text style={styles.cancelBtnText}>बंद करें</Text>
-            </TouchableOpacity>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
-    </SafeAreaView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8f8f8' },
-  loginContainer: {
-    flex: 1,
-    backgroundColor: '#e65100',
-    justifyContent: 'center',
-    padding: 20,
-  },
-  loginCard: {
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 24,
-    elevation: 5,
-  },
-  loginTitle: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: '#e65100',
-    textAlign: 'center',
-  },
-  loginSubtitle: {
-    fontSize: 14,
-    color: '#555',
-    textAlign: 'center',
-    marginBottom: 20,
-    marginTop: 4,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: '#222',
-    marginBottom: 12,
-    backgroundColor: '#fafafa',
-  },
-  primaryBtn: {
-    backgroundColor: '#e65100',
-    borderRadius: 10,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  upiBtn: {
-    backgroundColor: '#5f259f',
-    borderRadius: 10,
-    paddingVertical: 14,
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  whatsappBtn: {
-    backgroundColor: '#25d366',
-    borderRadius: 10,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  primaryBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 15 },
-  infoText: { color: '#333', fontSize: 13, marginBottom: 10, textAlign: 'center' },
-  linkText: { color: '#e65100', fontWeight: '600', textAlign: 'center' },
-  supportOutlineBtn: {
-    marginTop: 18,
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#e65100',
-    alignItems: 'center',
-  },
-  supportOutlineText: { color: '#e65100', fontWeight: '600' },
-
-  header: {
-    backgroundColor: '#e65100',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  headerTitle: { color: '#fff', fontSize: 20, fontWeight: 'bold' },
-  headerSub: { color: '#ffe0b2', fontSize: 12, marginTop: 2 },
-  headerBtn: {
-    backgroundColor: '#ff9800',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  logoutBtn: {
-    backgroundColor: '#bf360c',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  headerBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 12 },
-
-  searchBox: { padding: 12, backgroundColor: '#fff' },
-  searchInput: {
-    backgroundColor: '#f1f1f1',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    fontSize: 14,
-    color: '#222',
-  },
-  categoryWrap: { paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#fff' },
-  categoryChip: {
-    paddingHorizontal: 16,
-    paddingVertical: 7,
-    borderRadius: 20,
-    backgroundColor: '#f1f1f1',
-    marginRight: 8,
-  },
-  categoryChipActive: { backgroundColor: '#e65100' },
-  categoryText: { color: '#444', fontWeight: '600', fontSize: 13 },
-  categoryTextActive: { color: '#fff' },
-
-  card: {
-    flexDirection: 'row',
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 10,
-    marginBottom: 10,
-    alignItems: 'center',
-    elevation: 2,
-  },
-  itemImage: { width: 70, height: 70, borderRadius: 10, backgroundColor: '#eee' },
-  cardInfo: { flex: 1, marginLeft: 12 },
-  itemName: { fontSize: 15, fontWeight: 'bold', color: '#222' },
-  itemCategory: { fontSize: 12, color: '#777', marginTop: 2 },
-  itemPrice: { fontSize: 14, fontWeight: 'bold', color: '#e65100', marginTop: 4 },
-  qtyBox: { justifyContent: 'center', alignItems: 'center' },
-  addBtn: {
-    backgroundColor: '#e65100',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-  addBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 13 },
-  counterRow: { flexDirection: 'row', alignItems: 'center' },
-  counterBtn: {
-    backgroundColor: '#e65100',
-    width: 28,
-    height: 28,
-    borderRadius: 6,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  counterText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
-  qtyValue: { marginHorizontal: 10, fontWeight: 'bold', fontSize: 15, color: '#222' },
-
-  cartBar: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: '#222',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  cartBarText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  orderBtn: {
-    backgroundColor: '#4caf50',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 8,
-  },
-  orderBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 15 },
-
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    padding: 20,
-  },
-  modalContent: { backgroundColor: '#fff', borderRadius: 16, padding: 20 },
-  modalTitle: { fontSize: 20, fontWeight: 'bold', color: '#e65100', marginBottom: 4 },
-  modalSubtitle: { fontSize: 13, color: '#666', marginBottom: 14 },
-  cancelBtn: { marginTop: 10, paddingVertical: 10, alignItems: 'center' },
-  cancelBtnText: { color: '#666', fontWeight: 'bold', fontSize: 15 },
-});
+              onChangeText={setSup               
