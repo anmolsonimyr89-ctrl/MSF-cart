@@ -1,4 +1,4 @@
- import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
   Text,
@@ -17,13 +17,8 @@ import {
   Platform,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-  signInWithPhoneNumber,
-  signOut,
-  onAuthStateChanged,
-} from 'firebase/auth';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { auth, db } from './firebaseConfig';
+import { db } from './firebaseConfig';
 
 const UPI_ID = '9171720181@ptsbi';
 const MERCHANT_NAME = 'MS FOOD CART';
@@ -49,9 +44,6 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [customerName, setCustomerName] = useState('');
   const [phoneInput, setPhoneInput] = useState('');
-  const [otpInput, setOtpInput] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
-  const [confirmObj, setConfirmObj] = useState(null);
   const [loginLoading, setLoginLoading] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -69,61 +61,45 @@ export default function App() {
   const [sendingSupport, setSendingSupport] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (currentUser) {
-        setUser(currentUser);
-        const savedName = await AsyncStorage.getItem('customerName');
-        if (savedName) setCustomerName(savedName);
-        setSupportName(savedName || '');
-        setSupportPhone(currentUser.phoneNumber || '');
-      } else {
-        setUser(null);
+    const loadSavedUser = async () => {
+      try {
+        const savedUser = await AsyncStorage.getItem('msf_user');
+        if (savedUser) {
+          const parsed = JSON.parse(savedUser);
+          setUser(parsed);
+          setCustomerName(parsed.name || '');
+          setSupportName(parsed.name || '');
+          setSupportPhone(parsed.phoneNumber || '');
+        }
+      } catch (e) {
+        console.log('Error loading saved user', e);
       }
-    });
-    return unsubscribe;
+    };
+    loadSavedUser();
   }, []);
 
-  const handleSendOtp = async () => {
+  const handleDirectLogin = async () => {
     const cleaned = phoneInput.replace(/\D/g, '');
     if (cleaned.length !== 10) {
       Alert.alert('गलत नंबर', 'कृपया 10 अंकों का सही मोबाइल नंबर डालें।');
       return;
     }
+    const nameToSave = customerName.trim() || 'Customer';
     const fullPhone = `+91${cleaned}`;
-    setLoginLoading(true);
-    try {
-      const confirmation = await signInWithPhoneNumber(auth, fullPhone);
-      setConfirmObj(confirmation);
-      setOtpSent(true);
-      Alert.alert('OTP भेजा गया', `${fullPhone} पर 6 अंकों का OTP भेजा गया है।`);
-    } catch (error) {
-      Alert.alert(
-        'OTP भेजने में समस्या',
-        error.message || 'कृपया अपना नंबर और इंटरनेट कनेक्शन जाँचें।'
-      );
-    } finally {
-      setLoginLoading(false);
-    }
-  };
 
-  const handleVerifyOtp = async () => {
-    if (otpInput.length !== 6) {
-      Alert.alert('गलत OTP', 'कृपया 6 अंकों का OTP डालें।');
-      return;
-    }
     setLoginLoading(true);
     try {
-      if (confirmObj) {
-        await confirmObj.confirm(otpInput);
-      }
-      if (customerName.trim()) {
-        await AsyncStorage.setItem('customerName', customerName.trim());
-      }
-      setOtpSent(false);
-      setOtpInput('');
-      Alert.alert('स्वागत है!', 'आप सफलतापूर्वक लॉगिन हो गए हैं।');
+      const userData = {
+        name: nameToSave,
+        phoneNumber: fullPhone,
+      };
+      await AsyncStorage.setItem('msf_user', JSON.stringify(userData));
+      setUser(userData);
+      setCustomerName(nameToSave);
+      setSupportName(nameToSave);
+      setSupportPhone(fullPhone);
     } catch (error) {
-      Alert.alert('OTP गलत है', 'कृपया सही OTP डालकर दोबारा कोशिश करें।');
+      Alert.alert('लॉगिन एरर', 'लॉगिन सेव नहीं हो पाया, कृपया दोबारा कोशिश करें।');
     } finally {
       setLoginLoading(false);
     }
@@ -131,11 +107,9 @@ export default function App() {
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
+      await AsyncStorage.removeItem('msf_user');
+      setUser(null);
       setPhoneInput('');
-      setOtpInput('');
-      setOtpSent(false);
-      setConfirmObj(null);
     } catch (e) {
       Alert.alert('Error', 'लॉगआउट नहीं हो पाया।');
     }
@@ -193,7 +167,7 @@ export default function App() {
       .join('\n');
 
     const total = getTotalPrice();
-    const orderMsg = `नमस्ते MS FOOD CART!\n\nमेरा नाम: ${customerName || 'Customer'}\nमोबाइल: ${user?.phoneNumber || phoneInput}\nपेमेंट: ${paymentMethod}\n\nऑर्डर डिटेल:\n${itemsList}\n\nकुल राशि: ₹${total}`;
+    const orderMsg = `नमस्ते MS FOOD CART!\n\nमेरा नाम: ${user?.name || customerName || 'Customer'}\nमोबाइल: ${user?.phoneNumber || phoneInput}\nपेमेंट: ${paymentMethod}\n\nऑर्डर डिटेल:\n${itemsList}\n\nकुल राशि: ₹${total}`;
     const url = `https://wa.me/919171720181?text=${encodeURIComponent(orderMsg)}`;
 
     setPaymentVisible(false);
@@ -241,62 +215,33 @@ export default function App() {
         <StatusBar barStyle="light-content" backgroundColor="#e65100" />
         <View style={styles.loginCard}>
           <Text style={styles.loginTitle}>MS FOOD CART</Text>
-          <Text style={styles.loginSubtitle}>मोबाइल नंबर और OTP से लॉगिन करें</Text>
+          <Text style={styles.loginSubtitle}>अपना नाम और मोबाइल नंबर डालकर आगे बढ़ें</Text>
 
-          {!otpSent ? (
-            <>
-              <TextInput
-                style={styles.input}
-                placeholder="आपका नाम (Optional)"
-                placeholderTextColor="#888"
-                value={customerName}
-                onChangeText={setCustomerName}
-              />
-              <TextInput
-                style={styles.input}
-                placeholder="10 अंकों का मोबाइल नंबर"
-                placeholderTextColor="#888"
-                keyboardType="phone-pad"
-                maxLength={10}
-                value={phoneInput}
-                onChangeText={setPhoneInput}
-              />
-              <TouchableOpacity
-                style={styles.primaryBtn}
-                onPress={handleSendOtp}
-                disabled={loginLoading}
-              >
-                <Text style={styles.primaryBtnText}>
-                  {loginLoading ? 'OTP भेजा जा रहा है...' : 'OTP भेजें'}
-                </Text>
-              </TouchableOpacity>
-            </>
-          ) : (
-            <>
-              <Text style={styles.infoText}>+91 {phoneInput} पर भेजा गया OTP डालें</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="6 अंकों का OTP"
-                placeholderTextColor="#888"
-                keyboardType="number-pad"
-                maxLength={6}
-                value={otpInput}
-                onChangeText={setOtpInput}
-              />
-              <TouchableOpacity
-                style={styles.primaryBtn}
-                onPress={handleVerifyOtp}
-                disabled={loginLoading}
-              >
-                <Text style={styles.primaryBtnText}>
-                  {loginLoading ? 'जाँच हो रही है...' : 'OTP वेरिफ़ाई करें'}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => setOtpSent(false)} style={{ marginTop: 12 }}>
-                <Text style={styles.linkText}>नंबर बदलें</Text>
-              </TouchableOpacity>
-            </>
-          )}
+          <TextInput
+            style={styles.input}
+            placeholder="आपका नाम (Optional)"
+            placeholderTextColor="#888"
+            value={customerName}
+            onChangeText={setCustomerName}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="10 अंकों का मोबाइल नंबर"
+            placeholderTextColor="#888"
+            keyboardType="phone-pad"
+            maxLength={10}
+            value={phoneInput}
+            onChangeText={setPhoneInput}
+          />
+          <TouchableOpacity
+            style={styles.primaryBtn}
+            onPress={handleDirectLogin}
+            disabled={loginLoading}
+          >
+            <Text style={styles.primaryBtnText}>
+              {loginLoading ? 'लॉगिन हो रहा है...' : 'लॉगिन करें'}
+            </Text>
+          </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.supportOutlineBtn}
@@ -369,14 +314,14 @@ export default function App() {
         <View>
           <Text style={styles.headerTitle}>MS FOOD CART</Text>
           <Text style={styles.headerSub}>
-            नमस्ते {customerName || user.phoneNumber || 'Customer'}
+            नमस्ते {user.name || user.phoneNumber || 'Customer'}
           </Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <TouchableOpacity
             style={styles.headerBtn}
             onPress={() => {
-              setSupportName(customerName || '');
+              setSupportName(user.name || '');
               setSupportPhone(user.phoneNumber || '');
               setSupportVisible(true);
             }}
@@ -542,6 +487,14 @@ export default function App() {
               placeholderTextColor="#888"
               keyboardType="phone-pad"
               value={supportPhone}
+              onChangeText={setSupportPhone}
+            />
+            <TextInput
+              style={[styles.input, { height: 100, textAlignVertical: 'top' }]}
+              placeholder="अपना मैसेज यहाँ लिखें..."
+              placeholderTextColor="#888"
+              multiline
+              value={supportMessage}
               onChangeText={setSupportMessage}
             />
             <TouchableOpacity
@@ -598,12 +551,6 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     marginTop: 4,
   },
-  infoText: {
-    fontSize: 14,
-    color: '#333',
-    marginBottom: 10,
-    textAlign: 'center',
-  },
   input: {
     borderWidth: 1,
     borderColor: '#ddd',
@@ -625,12 +572,6 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
-  },
-  linkText: {
-    color: '#e65100',
-    textAlign: 'center',
-    fontSize: 14,
-    fontWeight: '600',
   },
   supportOutlineBtn: {
     marginTop: 18,
@@ -876,4 +817,4 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
-});           
+});
